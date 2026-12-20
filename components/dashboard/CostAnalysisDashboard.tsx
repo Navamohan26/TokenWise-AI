@@ -408,6 +408,11 @@ export default function CostAnalysisDashboard() {
   const [error, setError] = useState("");
   const [lastUpdated, setLastUpdated] = useState("");
 
+  // Public report sharing state
+  const [shareLoading, setShareLoading] = useState(false);
+  const [shareMessage, setShareMessage] = useState("");
+  const [shareUrl, setShareUrl] = useState("");
+
   const analyseWorkloads = useCallback(() => {
     setLoading(true);
     setError("");
@@ -464,7 +469,7 @@ export default function CostAnalysisDashboard() {
         setResult(null);
         setLastUpdated("");
         setError(
-          "No supported models found. Your saved workloads are preserved, but their provider/model combinations are not yet in the real pricing catalogue."
+          "No supported models found. Your saved workloads are preserved, but their exact provider/model combinations are not yet in the real pricing catalogue."
         );
         return;
       }
@@ -476,6 +481,8 @@ export default function CostAnalysisDashboard() {
 
       setResult(analysis);
       setLastUpdated(new Date().toLocaleString());
+      setShareUrl("");
+      setShareMessage("");
     } catch (err) {
       setResult(null);
       setUnsupportedWorkloads([]);
@@ -490,10 +497,63 @@ export default function CostAnalysisDashboard() {
     }
   }, []);
 
-  // Load workloads and listen for updates.
+  // ==========================================
+  // SHARE PUBLIC REPORT
+  // ==========================================
+
+  const handleShareReport = async () => {
+    if (!result) return;
+
+    setShareLoading(true);
+    setShareMessage("");
+
+    try {
+      const response = await fetch("/api/reports", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ result }),
+      });
+
+      const data: { url?: string; error?: string } =
+        await response.json();
+
+      if (!response.ok || !data.url) {
+        throw new Error(data.error || "Unable to create report.");
+      }
+
+      const publicUrl = new URL(
+        data.url,
+        window.location.origin
+      ).toString();
+
+      setShareUrl(publicUrl);
+
+      try {
+        await navigator.clipboard.writeText(publicUrl);
+        setShareMessage("Public report link copied successfully!");
+      } catch {
+        setShareMessage(
+          "Report created. Copy the public link below."
+        );
+      }
+    } catch (err) {
+      setShareMessage(
+        err instanceof Error
+          ? err.message
+          : "Unable to share report."
+      );
+    } finally {
+      setShareLoading(false);
+    }
+  };
+
+  // ==========================================
+  // LOAD WORKLOADS AND LISTEN FOR UPDATES
+  // ==========================================
 
   useEffect(() => {
-    // Defer the initial state update until after the effect has completed.
     queueMicrotask(() => analyseWorkloads());
 
     const handleUpdate = () => analyseWorkloads();
@@ -545,15 +605,70 @@ export default function CostAnalysisDashboard() {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={analyseWorkloads}
-            disabled={loading}
-            className="rounded-lg border border-slate-600 px-5 py-3 font-medium transition hover:border-teal-400 hover:text-teal-300 disabled:opacity-50"
-          >
-            {loading ? "Analysing..." : "↻ Refresh Analysis"}
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={handleShareReport}
+              disabled={loading || shareLoading || !result}
+              className="rounded-lg bg-teal-400 px-5 py-3 font-semibold text-slate-950 transition hover:bg-teal-300 disabled:opacity-50"
+            >
+              {shareLoading ? "Creating Link..." : "↗ Share Report"}
+            </button>
+
+            <button
+              type="button"
+              onClick={analyseWorkloads}
+              disabled={loading}
+              className="rounded-lg border border-slate-600 px-5 py-3 font-medium transition hover:border-teal-400 hover:text-teal-300 disabled:opacity-50"
+            >
+              {loading ? "Analysing..." : "↻ Refresh Analysis"}
+            </button>
+          </div>
         </div>
+
+        {/* SHARE MESSAGE */}
+
+        {shareMessage && (
+          <div
+            role="status"
+            className="mt-4 rounded-lg border border-teal-500/30 bg-teal-500/10 p-4 text-sm text-teal-300"
+          >
+            <p>{shareMessage}</p>
+
+            {shareUrl && (
+              <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                <input
+                  readOnly
+                  value={shareUrl}
+                  aria-label="Public report URL"
+                  className="min-w-0 flex-1 rounded-lg border border-slate-600 bg-[#101a2b] px-3 py-2 text-xs text-white"
+                  onFocus={(event) => event.currentTarget.select()}
+                />
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard
+                      .writeText(shareUrl)
+                      .then(() => {
+                        setShareMessage(
+                          "Public report link copied successfully!"
+                        );
+                      })
+                      .catch(() => {
+                        setShareMessage(
+                          "Select and copy the report URL manually."
+                        );
+                      });
+                  }}
+                  className="rounded-lg border border-teal-500/40 px-4 py-2 font-medium hover:bg-teal-500/10"
+                >
+                  Copy Link
+                </button>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* PRICING NOTICE */}
 
@@ -681,7 +796,7 @@ export default function CostAnalysisDashboard() {
               </div>
             </div>
 
-            {/* EXISTING COST COMPARISON AND OPTIMISATION */}
+            {/* COST COMPARISON AND OPTIMISATION */}
 
             <div className="mt-8 grid gap-6 lg:grid-cols-2">
               <div className={cardClass}>
@@ -697,7 +812,9 @@ export default function CostAnalysisDashboard() {
                   <div>
                     <div className="mb-2 flex justify-between gap-3 text-sm">
                       <span className="text-slate-300">Current Cost</span>
-                      <strong>{formatCurrency(result.currentMonthlyCost)}</strong>
+                      <strong>
+                        {formatCurrency(result.currentMonthlyCost)}
+                      </strong>
                     </div>
 
                     <div className="h-4 overflow-hidden rounded-full bg-slate-700">
@@ -821,7 +938,7 @@ export default function CostAnalysisDashboard() {
               </div>
             </div>
 
-            {/* NEW ADVANCED ANALYTICS */}
+            {/* ADVANCED ANALYTICS */}
 
             <div className="mt-8">
               <div className="mb-5">
