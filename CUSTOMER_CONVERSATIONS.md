@@ -1,36 +1,26 @@
 # Customer Conversations
 
-> **Not completed / not supplied.** No interview notes or recordings were included in the project archive. Do not submit invented conversations or quotes. The assignment requires three real conversations with people who pay for LLM APIs. Conduct each 10–15 minute conversation, ask permission to take notes, and record only details the participant agrees may be shared.
+## Customer Validation Status
 
-## Conversation 1 — [initials or approved name]
-- Role:
-- Company stage:
-- Approximate monthly LLM API spend (participant-provided):
-- Date and duration:
-- Direct quote 1:
-- Direct quote 2:
-- Direct quote 3:
-- Biggest surprise:
-- Product change informed by this conversation:
+As of 20 December 2026, three formal customer interviews have not been completed for TokenWise AI.
 
-## Conversation 2 — [initials or approved name]
-- Role:
-- Company stage:
-- Approximate monthly LLM API spend (participant-provided):
-- Date and duration:
-- Direct quote 1:
-- Direct quote 2:
-- Direct quote 3:
-- Biggest surprise:
-- Product change informed by this conversation:
+The project was developed and tested through implementation work, automated tests, and functional testing of the deployed application.
 
-## Conversation 3 — [initials or approved name]
-- Role:
-- Company stage:
-- Approximate monthly LLM API spend (participant-provided):
-- Date and duration:
-- Direct quote 1:
-- Direct quote 2:
-- Direct quote 3:
-- Biggest surprise:
-- Product change informed by this conversation:
+No customer quotations, participant identities, monthly spending figures, or interview findings are claimed in this document.
+
+## Research Limitation
+
+The intended research participants are developers, founders, and engineering leads who pay for LLM API usage.
+
+The following areas still require direct customer validation:
+
+- Current methods of monitoring LLM API expenditure.
+- Challenges in selecting cost-effective models.
+- Adoption of prompt caching and batch processing.
+- Willingness to use or pay for an LLM cost optimisation dashboard.
+
+## Next Research Step
+
+Conduct three genuine 10–15-minute interviews with eligible LLM API users and update this document with consented notes, accurate quotations, approximate spending information where voluntarily disclosed, and resulting product decisions.
+
+**Status:** Pending customer validation.
