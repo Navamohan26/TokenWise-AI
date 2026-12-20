@@ -69,7 +69,7 @@ npm ci
 
 Create a `.env.local` file in the project root.
 
-Add the required integration credentials using the variable names defined in `.env.example` and the application source code.
+Use the actual variable names defined in `.env.example` and the application source code.
 
 Example:
 
@@ -122,41 +122,33 @@ The application follows a Next.js App Router architecture.
 
 ## Screenshots
 
-The following screenshots should be captured from the deployed application and committed to the repository.
+The following screenshots were captured from the deployed TokenWise AI application.
 
 ### 1. Workload Builder
 
-![TokenWise AI Workload Builder](public/screenshots/workload-builder.png)
+![TokenWise AI Workload Builder](./public/screenshots/workload-builder.png)
 
 Shows provider and model selection, monthly requests, token usage, caching, and batch configuration.
 
 ### 2. Cost Analysis Dashboard
 
-![TokenWise AI Cost Dashboard](public/screenshots/cost-dashboard.png)
+![TokenWise AI Cost Dashboard](./public/screenshots/cost-dashboard.png)
 
 Shows estimated monthly costs, optimisation savings, cost comparisons, and breakdowns.
 
-### 3. Model Recommendations
+### 3. Advanced Analytics
 
-![TokenWise AI Model Recommendations](public/screenshots/model-recommendations.png)
+![TokenWise AI Advanced Analytics](./public/screenshots/analytics.png)
 
-Shows model comparisons, estimated monthly costs, and cheaper alternatives.
-
-**Note:** Add the actual image files at the paths above before submitting. These image references do not create or upload the screenshots automatically.
+Shows input/output token cost distribution, provider-wise expenditure, and monthly and annual savings projections.
 
 ## Demo Video
 
-**Demo link:** Add the URL of your recorded project demonstration here.
+A recorded demonstration video is not included in this submission.
 
-The demonstration should cover:
+The live application is available at:
 
-1. Opening the TokenWise AI application.
-2. Creating and configuring a workload.
-3. Calculating monthly LLM costs.
-4. Reviewing the cost dashboard and model recommendations.
-5. Generating and opening a shareable report.
-
-Do not claim that a demo video is available until it has been recorded and uploaded.
+https://token-wise-ai-8b3z.vercel.app
 
 ## Known Trade-offs and Limitations
 
