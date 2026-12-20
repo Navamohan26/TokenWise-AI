@@ -2,12 +2,12 @@
 
 TokenWise AI is a Next.js application that helps developers estimate and optimise monthly Large Language Model (LLM) API costs. It combines manual workload configuration, Gemini-powered natural-language intake, deterministic cost calculations, model recommendations, and shareable cost reports in one dashboard.
 
-**Project status:** Deployed prototype. Pricing and model quality tiers should be independently verified before making production purchasing or routing decisions.
+**Project Status:** Deployed prototype. Pricing and model quality tiers should be independently verified before making production purchasing or routing decisions.
 
 ## Live Project
 
-- **Live application:** https://token-wise-ai-8b3z.vercel.app
-- **GitHub repository:** https://github.com/Navamohan26/TokenWise-AI
+- **Live Application:** https://token-wise-ai-8b3z.vercel.app
+- **GitHub Repository:** https://github.com/Navamohan26/TokenWise-AI
 
 ## Features
 
@@ -19,6 +19,7 @@ TokenWise AI is a Next.js application that helps developers estimate and optimis
 - **Cost Optimisation:** Compare caching and batch-processing scenarios while avoiding double-counting savings.
 - **Model Recommendations:** Compare available models using the local pricing catalogue and provisional quality profiles.
 - **Cost Dashboard:** View current estimated spending, optimised costs, and potential savings.
+- **Advanced Analytics:** Display input/output token cost distribution, provider-wise expenditure, and savings projections.
 - **Shareable Reports:** Generate public report links for sharing cost-analysis results.
 - **Lead Capture:** Collect submitted leads through a server-side API.
 - **Email Integration:** Send lead notifications using Resend.
@@ -32,13 +33,13 @@ TokenWise AI is a Next.js application that helps developers estimate and optimis
 | Frontend | Next.js, React, TypeScript |
 | Styling | Tailwind CSS |
 | Backend | Next.js App Router API routes |
-| AI integration | Google Gemini API |
+| AI Integration | Google Gemini API |
 | Validation | Zod |
-| Database / persistence services | Upstash Redis |
+| Persistence Services | Upstash Redis and browser localStorage |
 | Email | Resend |
 | Testing | Vitest |
 | Deployment | Vercel |
-| Version control | Git and GitHub |
+| Version Control | Git and GitHub |
 
 ## Requirements
 
@@ -51,22 +52,26 @@ Manual workload entry and cost calculation can be used without a Gemini API key.
 
 ## Local Setup
 
-Clone the repository:
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/Navamohan26/TokenWise-AI.git
 cd TokenWise-AI
 ```
 
-Install dependencies:
+### 2. Install dependencies
 
 ```bash
 npm ci
 ```
 
+### 3. Configure environment variables
+
 Create a `.env.local` file in the project root.
 
-Configure the environment variables required by the integrations:
+Add the required integration credentials using the variable names defined in `.env.example` and the application source code.
+
+Example:
 
 ```dotenv
 GEMINI_API_KEY=your_gemini_api_key
@@ -78,19 +83,17 @@ UPSTASH_REDIS_REST_TOKEN=your_upstash_redis_token
 RESEND_API_KEY=your_resend_api_key
 ```
 
-Use the actual variable names and configuration documented in the source code and `.env.example` file. Do not commit `.env.local` or expose credentials in client-side code.
+Keep `.env.local` private. Never commit API keys or expose credentials through `NEXT_PUBLIC_` variables.
 
-Start the development server:
+### 4. Start the development server
 
 ```bash
 npm run dev
 ```
 
-Open:
+Open the application:
 
-```text
 http://localhost:3000
-```
 
 ## Verification
 
@@ -107,24 +110,53 @@ The project has previously passed linting, TypeScript checks, 15 automated tests
 
 ## Architecture Overview
 
+The application follows a Next.js App Router architecture.
+
 1. A user enters workload details manually or submits a natural-language description.
-2. The manual builder stores workload configurations in browser localStorage.
+2. The manual workload builder stores workload configurations in browser localStorage.
 3. The AI intake API processes natural-language input on the server and validates the structured response.
 4. The deterministic calculation engine estimates monthly costs using the pricing catalogue.
 5. The recommendation and dashboard components display cost comparisons and optimisation scenarios.
 6. The report API creates a shareable report that can be viewed through a public report URL.
+7. Supporting backend integrations handle lead capture, email notifications, rate limiting, and AI budget tracking.
 
-## Screenshots and Demo
+## Screenshots
 
-Add at least three genuine screenshots captured from the deployed application:
+The following screenshots should be captured from the deployed application and committed to the repository.
 
-1. Workload Builder — workload configuration and model selection.
-2. Cost Analysis Dashboard — current cost, optimised cost, and savings.
-3. Model Comparison — model recommendations and estimated pricing.
+### 1. Workload Builder
 
-**Demo video:** Add a link to a short screen recording demonstrating workload creation, cost analysis, and report sharing.
+![TokenWise AI Workload Builder](public/screenshots/workload-builder.png)
 
-Screenshots and video should be added before final submission. Do not use placeholder screenshots or claim that a demo video exists until it has been recorded and uploaded.
+Shows provider and model selection, monthly requests, token usage, caching, and batch configuration.
+
+### 2. Cost Analysis Dashboard
+
+![TokenWise AI Cost Dashboard](public/screenshots/cost-dashboard.png)
+
+Shows estimated monthly costs, optimisation savings, cost comparisons, and breakdowns.
+
+### 3. Model Recommendations
+
+![TokenWise AI Model Recommendations](public/screenshots/model-recommendations.png)
+
+Shows model comparisons, estimated monthly costs, and cheaper alternatives.
+
+**Note:** Add the actual image files at the paths above before submitting. These image references do not create or upload the screenshots automatically.
+
+## Demo Video
+
+**Demo link:** Add the URL of your recorded project demonstration here.
+
+The demonstration should cover:
+
+1. Opening the TokenWise AI application.
+2. Creating and configuring a workload.
+3. Calculating monthly LLM costs.
+4. Reviewing the cost dashboard and model recommendations.
+5. Generating and opening a shareable report.
+
+Do not claim that a demo video is available until it has been recorded and uploaded.
 
 ## Known Trade-offs and Limitations
 
@@ -139,22 +171,32 @@ Screenshots and video should be added before final submission. Do not use placeh
 ## Project Structure
 
 ```text
-app/
-  api/
-    intake/
-    leads/
-    reports/
-  report/
-components/
-  dashboard/
-  workload/
-lib/
-  calculations/
-  intake/
-  pricing/
-  recommendations/
-tests/
-types/
+tokenwise-ai/
+├── app/
+│   ├── api/
+│   │   ├── intake/
+│   │   ├── leads/
+│   │   └── reports/
+│   └── report/
+├── components/
+│   ├── dashboard/
+│   └── workload/
+├── lib/
+│   ├── calculations/
+│   ├── intake/
+│   ├── pricing/
+│   └── recommendations/
+├── public/
+│   └── screenshots/
+├── tests/
+├── types/
+├── .github/
+│   └── workflows/
+├── .env.example
+├── ARCHITECTURE.md
+├── BUILD_LOG.md
+├── README.md
+└── package.json
 ```
 
 ## Security Considerations
@@ -168,25 +210,29 @@ types/
 
 ## Submission Documentation
 
-The repository includes supporting documentation:
+The repository includes supporting project documentation:
 
-- `ARCHITECTURE.md` — system architecture and design.
-- `BUILD_LOG.md` — development progress.
-- `TESTS.md` — testing approach and coverage.
-- `PRICING_SOURCES.md` — pricing references.
-- `MODEL_TIERS.md` — model quality classifications.
-- `PROMPTS.md` — AI prompts and output structure.
-- `GTM.md` — go-to-market strategy.
-- `UNIT_ECONOMICS.md` — business and cost assumptions.
-- `CUSTOMER_CONVERSATIONS.md` — customer validation status.
-- `RETRO.md` — project retrospective.
-- `METRICS.md` — product metrics.
-- `LANDING_COPY.md` — landing-page messaging.
+| File | Description |
+|---|---|
+| `ARCHITECTURE.md` | System architecture and design |
+| `BUILD_LOG.md` | Development progress |
+| `TESTS.md` | Testing approach and coverage |
+| `PRICING_SOURCES.md` | Pricing references |
+| `MODEL_TIERS.md` | Model quality classifications |
+| `PROMPTS.md` | AI prompts and output structure |
+| `GTM.md` | Go-to-market strategy |
+| `UNIT_ECONOMICS.md` | Business and cost assumptions |
+| `CUSTOMER_CONVERSATIONS.md` | Customer validation status |
+| `RETRO.md` | Project retrospective |
+| `METRICS.md` | Product metrics |
+| `LANDING_COPY.md` | Landing-page messaging |
 
-Customer interviews and product-market validation should be reported honestly; no interview findings or quotations should be invented.
+Customer interviews and product-market validation should be reported honestly. No interview findings or quotations should be invented.
 
 ---
 
 **Built with:** Next.js, TypeScript, Tailwind CSS, Google Gemini, Upstash Redis, and Resend.
 
-**Live application:** https://token-wise-ai-8b3z.vercel.app
+**Live Application:** https://token-wise-ai-8b3z.vercel.app
+
+**GitHub:** https://github.com/Navamohan26/TokenWise-AI
