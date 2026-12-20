@@ -5,7 +5,6 @@ import { Ratelimit } from "@upstash/ratelimit";
 import { Resend } from "resend";
 import { z } from "zod";
 
-
 const LeadSchema = z.object({
   name: z.string().trim().min(2).max(100),
   email: z.string().trim().email().max(254),
@@ -13,18 +12,38 @@ const LeadSchema = z.object({
   message: z.string().trim().max(2000).optional().default(""),
 });
 
-const redis = Redis.fromEnv();
-
-const limiter = new Ratelimit({
-  redis,
-  limiter: Ratelimit.slidingWindow(5, "1 h"),
-  prefix: "tokenwise:leads",
-});
-
-const resend = new Resend(process.env.RESEND_API_KEY);
-
 export async function POST(request: NextRequest) {
   try {
+    // Read environment variables only when a request arrives.
+    const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
+    const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+    const resendApiKey = process.env.RESEND_API_KEY;
+    const recipient = process.env.LEAD_TO_EMAIL;
+    const sender = process.env.LEAD_FROM_EMAIL;
+
+    if (!redisUrl || !redisToken || !resendApiKey || !recipient || !sender) {
+      console.error("Lead API environment configuration is incomplete.");
+
+      return NextResponse.json(
+        { error: "Lead service is not configured." },
+        { status: 500 }
+      );
+    }
+
+    // Initialize external services at request time, not build time.
+    const redis = new Redis({
+      url: redisUrl,
+      token: redisToken,
+    });
+
+    const limiter = new Ratelimit({
+      redis,
+      limiter: Ratelimit.slidingWindow(5, "1 h"),
+      prefix: "tokenwise:leads",
+    });
+
+    const resend = new Resend(resendApiKey);
+
     const ip =
       request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
       "unknown";
@@ -50,16 +69,6 @@ export async function POST(request: NextRequest) {
 
     const { name, email, company, message } = parsed.data;
 
-    const recipient = process.env.LEAD_TO_EMAIL;
-    const sender = process.env.LEAD_FROM_EMAIL;
-
-    if (!recipient || !sender || !process.env.RESEND_API_KEY) {
-      return NextResponse.json(
-        { error: "Lead email service is not configured." },
-        { status: 500 }
-      );
-    }
-
     const result = await resend.emails.send({
       from: sender,
       to: recipient,
@@ -75,6 +84,7 @@ export async function POST(request: NextRequest) {
 
     if (result.error) {
       console.error("Lead email delivery failed:", result.error);
+
       return NextResponse.json(
         { error: "Unable to send your enquiry right now." },
         { status: 502 }
@@ -82,11 +92,15 @@ export async function POST(request: NextRequest) {
     }
 
     return NextResponse.json(
-      { success: true, message: "Your enquiry has been submitted." },
+      {
+        success: true,
+        message: "Your enquiry has been submitted.",
+      },
       { status: 200 }
     );
   } catch (error) {
     console.error("Lead API error:", error);
+
     return NextResponse.json(
       { error: "Something went wrong. Please try again." },
       { status: 500 }
